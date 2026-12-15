@@ -172,4 +172,4 @@ export const websiteTypes = [
   "Ainda não sei",
 ] as const;
 
-export const budgets = ["Até 500 €", "500 € – 1.000 €", "1.000 € – 2.500 €", "Mais de 2.500 €", "Ainda não sei"] as const;
+export const budgets = ["Até 50 €", "50 € – 100 €", "100 € – 250 €", "Mais de 250 €", "Ainda não sei"] as const;
