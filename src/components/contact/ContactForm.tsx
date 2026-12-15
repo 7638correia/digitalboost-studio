@@ -1,35 +1,30 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { budgets, websiteTypes } from "@/lib/services";
 import { leadSchema } from "@/lib/lead-schema";
 import { Arrow } from "@/components/ui/Arrow";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { WhatsAppIcon } from "@/components/ui/Icons";
-import { whatsappLink } from "@/lib/site";
+import { site } from "@/lib/site";
 
-type Status = "idle" | "sending" | "success" | "error";
-type Errors = Partial<Record<"name" | "email" | "company" | "websiteType" | "budget" | "message" | "consent", string>>;
+type Status = "idle" | "success" | "error";
+type Errors = Partial<Record<"name" | "email" | "company" | "websiteType" | "budget" | "message", string>>;
 
 export function ContactForm({ initialType }: { initialType?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState("");
   const [len, setLen] = useState(0);
-  const startedAt = useRef(0);
+  const [waUrl, setWaUrl] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    startedAt.current = Date.now();
-  }, []);
 
   useEffect(() => {
     if (status === "success" || status === "error") resultRef.current?.focus();
   }, [status]);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const data = {
@@ -39,7 +34,6 @@ export function ContactForm({ initialType }: { initialType?: string }) {
       websiteType: String(fd.get("websiteType") || ""),
       budget: String(fd.get("budget") || ""),
       message: String(fd.get("message") || ""),
-      consent: fd.get("consent") === "on",
     };
 
     const parsed = leadSchema.safeParse(data);
@@ -51,51 +45,59 @@ export function ContactForm({ initialType }: { initialType?: string }) {
       }
       setErrors(errs);
       const first = Object.keys(errs)[0];
-      const el = formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`);
-      el?.focus();
+      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
+    setErrors({});
+
+    if (!site.whatsapp) {
+      setServerError("O contacto por WhatsApp ainda não está configurado.");
+      setStatus("error");
       return;
     }
 
-    setErrors({});
-    setServerError("");
-    setStatus("sending");
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, website: String(fd.get("website") || ""), startedAt: startedAt.current }),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (res.ok && body.ok) {
-        setStatus("success");
-        formRef.current?.reset();
-        setLen(0);
-      } else {
-        if (body.fieldErrors) setErrors(body.fieldErrors);
-        setServerError(body.error || "Não foi possível enviar o pedido. Tenta novamente.");
-        setStatus("error");
-      }
-    } catch {
-      setServerError("Sem ligação ao servidor. Verifica a tua ligação à internet e tenta novamente.");
-      setStatus("error");
-    }
+    const d = parsed.data;
+    const text = [
+      "*Pedido de orçamento — DigitalBoost Studio*",
+      "",
+      `*Nome:* ${d.name}`,
+      `*Email:* ${d.email}`,
+      d.company ? `*Empresa:* ${d.company}` : null,
+      `*Tipo de website:* ${d.websiteType}`,
+      `*Orçamento estimado:* ${d.budget}`,
+      "",
+      "*Descrição do projeto:*",
+      d.message,
+    ]
+      .filter((l) => l !== null)
+      .join("\n");
+
+    const url = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
+    setWaUrl(url);
+    setStatus("success");
+    const win = window.open(url, "_blank");
+    if (win) win.opener = null;
+    else window.location.href = url; // pop-up bloqueado: abre na própria janela
   }
 
   if (status === "success") {
     return (
       <div ref={resultRef} tabIndex={-1} role="status" className="card flex min-h-[520px] flex-col items-start justify-center p-8 outline-none md:p-14">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-[var(--accent)] text-2xl text-[var(--accent-ink)]">✓</span>
-        <h2 className="display display-sm mt-8">Pedido recebido.</h2>
+        <span className="grid h-16 w-16 place-items-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
+          <WhatsAppIcon className="h-8 w-8" />
+        </span>
+        <h2 className="display display-sm mt-8">Só falta enviar.</h2>
         <p className="lead mt-5">
-          Obrigado! O teu pedido ficou registado. Vamos analisá-lo e responder para o email que indicaste.
+          Abrimos o WhatsApp com o teu pedido já escrito. Confirma a mensagem e carrega em <strong className="text-white">enviar</strong> para
+          chegar até nós.
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/portfolio" className="btn btn-ghost">
-            <span>Ver portfólio</span>
-            <Arrow />
-          </Link>
-          <button type="button" className="btn btn-ghost" onClick={() => { startedAt.current = Date.now(); setStatus("idle"); }}>
-            <span>Enviar outro pedido</span>
+          <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+            <span>Abrir WhatsApp novamente</span>
+            <WhatsAppIcon />
+          </a>
+          <button type="button" className="btn btn-ghost" onClick={() => setStatus("idle")}>
+            <span>Editar pedido</span>
           </button>
         </div>
       </div>
@@ -178,55 +180,20 @@ export function ContactForm({ initialType }: { initialType?: string }) {
         </div>
       </div>
 
-      {/* Campo isco anti-spam: invisível para pessoas */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="f-website">Website</label>
-        <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label className="flex cursor-pointer items-start gap-3 text-[0.95rem] text-[var(--color-fg-soft)]">
-          <input
-            type="checkbox"
-            name="consent"
-            className="mt-1 h-5 w-5 flex-none accent-[var(--accent)]"
-            aria-invalid={errors.consent ? true : undefined}
-            aria-describedby={errors.consent ? "e-consent" : undefined}
-          />
-          <span>
-            Aceito que a DigitalBoost Studio guarde estes dados para responder ao meu pedido, de acordo com a{" "}
-            <Link href="/privacidade" className="text-[var(--accent)] underline underline-offset-4">
-              política de privacidade
-            </Link>
-            .
-          </span>
-        </label>
-        <Err name="consent" />
-      </div>
-
       {status === "error" && serverError && (
         <div ref={resultRef} tabIndex={-1} role="alert" className="rounded-2xl border border-[#ff8a8a55] bg-[#ff6b6b14] p-4 text-[0.95rem] text-[#ffb3b3] outline-none">
           <p>{serverError}</p>
-          {whatsappLink() && (
-            <a href={whatsappLink()!} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 font-medium text-white underline underline-offset-4">
-              <WhatsAppIcon className="h-4 w-4" /> Em alternativa, fala connosco no WhatsApp
-            </a>
-          )}
         </div>
       )}
 
       <div className="flex flex-col items-start justify-between gap-5 border-t border-[var(--line)] pt-7 sm:flex-row sm:items-center">
         <p id="form-note" className="text-sm text-[var(--muted)]">
-          * Campos obrigatórios. Sem spam, sem partilha de dados.
+          * Campos obrigatórios. O pedido é enviado por WhatsApp — nada fica guardado no site.
         </p>
         <Magnetic>
-          <button type="submit" className="btn btn-primary btn-lg" disabled={status === "sending"} aria-busy={status === "sending"}>
-            <span>{status === "sending" ? "A enviar…" : "Solicitar orçamento"}</span>
-            {status === "sending" ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--accent-ink)] border-t-transparent" aria-hidden="true" />
-            ) : (
-              <Arrow />
-            )}
+          <button type="submit" className="btn btn-primary btn-lg">
+            <span>Enviar pedido por WhatsApp</span>
+            <WhatsAppIcon />
           </button>
         </Magnetic>
       </div>

@@ -33,7 +33,6 @@ No site, a ideia é literal. Na hero, um núcleo de 16 000 partículas (WebGL, c
 - **GSAP + ScrollTrigger**: reveals, split text, pin horizontal, scrub
 - **Lenis**: smooth scrolling
 - **Zod**: validação partilhada entre o cliente e o servidor
-- **Supabase (Postgres)**: armazenamento dos pedidos de orçamento
 
 ## Estrutura
 
@@ -46,14 +45,13 @@ src/
     sobre/                # Sobre
     contacto/             # Formulário de orçamento
     privacidade/          # Política de privacidade
-    api/contact/route.ts  # API do formulário (validação, anti-spam, Supabase)
     sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.svg
   components/
     brand/                # Logótipo e símbolo oficial
     home/                 # Secções da homepage
     three/HeroCanvas.tsx  # Partículas WebGL (esfera → símbolo)
     projects/             # MiniSite (previews desenhadas em código), cartões, grelha
-    contact/              # Formulário
+    contact/              # Formulário (envio por WhatsApp)
     layout/               # Header, Footer, Preloader, BackToTop
     providers/            # Lenis + animações de scroll
     ui/                   # Botões magnéticos, cursor, split text, ícones
@@ -61,7 +59,6 @@ src/
     projects.ts           # ← dados do portfólio
     services.ts           # ← dados dos serviços
     site.ts               # configuração (URL, WhatsApp, email)
-supabase/migrations/      # SQL da tabela de pedidos
 ```
 
 ## Adicionar um projeto ao portfólio
@@ -88,22 +85,16 @@ npm run build && npm start   # produção
 | Variável | Obrigatória | Descrição |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | sim | URL pública, sem barra final. Usada em SEO, sitemap e Open Graph. |
-| `SUPABASE_URL` | para o formulário | URL do projeto Supabase |
-| `SUPABASE_ANON_KEY` | para o formulário | Chave pública (*publishable/anon*). Só consegue executar `submit_lead`. |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | não | Número em formato internacional, só dígitos (ex.: `351912345678`). Mostra os botões de WhatsApp. |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | sim | Número em formato internacional, só dígitos (ex.: `351912345678`). Recebe os pedidos de orçamento e alimenta os botões de WhatsApp. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | não | Email público de contacto |
-| `LEAD_WEBHOOK_URL` | não | Webhook (Discord/Slack/Make/n8n) notificado a cada pedido novo |
 
 > As variáveis `NEXT_PUBLIC_*` entram no código durante o build. Depois de as alterar, é preciso fazer um novo deploy.
 
-## Formulário de contacto
+## Formulário de orçamento
 
-1. O cliente valida os campos com o schema Zod partilhado (`src/lib/lead-schema.ts`).
-2. `POST /api/contact` volta a validar, verifica a origem, aplica rate limit (5 pedidos em 10 min por IP), um campo isco anti‑spam e um tempo mínimo de preenchimento.
-3. O pedido é gravado através da função `public.submit_lead`, que é `SECURITY DEFINER`. A tabela `public.leads` tem RLS ativo e nenhuma política, por isso a chave pública consegue inserir pedidos, mas nunca lê‑los.
-4. O sucesso só aparece se a base de dados confirmar a gravação. Não há submissões simuladas.
-
-**Configurar a base de dados:** corre `supabase/migrations/0001_leads.sql` no SQL Editor do Supabase e define `SUPABASE_URL` e `SUPABASE_ANON_KEY` no Render. Os pedidos ficam em **Table Editor → leads**.
+1. O formulário valida os campos com o schema Zod em `src/lib/lead-schema.ts`.
+2. Ao enviar, compõe uma mensagem com todos os dados (nome, email, empresa, tipo de website, orçamento e descrição) e abre o WhatsApp, já dirigido a `NEXT_PUBLIC_WHATSAPP_NUMBER`.
+3. O cliente confirma a mensagem e carrega em enviar. O site não guarda nenhum dado.
 
 ## Deploy (Render)
 
@@ -127,7 +118,7 @@ O ficheiro `render.yaml` descreve o serviço:
 - SEO técnico: metadados por página, canonical, Open Graph com imagem gerada, sitemap, robots, JSON‑LD (`ProfessionalService`) e manifest.
 - Acessibilidade: HTML semântico, skip link, foco visível, `aria-expanded`/`aria-controls`, `inert` nos painéis fechados, tabs com navegação por setas e suporte total a `prefers-reduced-motion`.
 - Performance: WebGL carregado à parte (`ssr: false`), pausado fora do ecrã, partículas reduzidas em mobile, fontes locais e zero imagens pesadas (as previews são desenhadas em código).
-- Segurança: headers (HSTS, nosniff, frame-options, referrer-policy, permissions-policy), nenhum segredo no repositório e validação no servidor.
+- Segurança: headers (HSTS, nosniff, frame-options, referrer-policy, permissions-policy), nenhum segredo no repositório e nenhum dado pessoal guardado.
 
 ---
 

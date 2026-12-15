@@ -7,14 +7,14 @@ import { site, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contacto — Pedir orçamento",
-  description: "Pede um orçamento para o teu website, landing page ou redesign. Conta-nos o teu projeto e a DigitalBoost Studio responde com uma proposta clara.",
+  description: "Pede um orçamento para o teu website, landing page ou redesign por WhatsApp. Conta-nos o teu projeto e a DigitalBoost Studio responde com uma proposta clara.",
   alternates: { canonical: "/contacto" },
 };
 
 const next = [
-  { t: "Recebemos o teu pedido", d: "Fica registado em segurança assim que carregas em enviar." },
-  { t: "Analisamos o teu caso", d: "Olhamos para o teu negócio e para o que descreveste." },
-  { t: "Respondemos por email", d: "Com perguntas, ideias ou uma proposta clara e sem compromisso." },
+  { t: "Preenches o formulário", d: "O pedido fica composto automaticamente numa mensagem de WhatsApp." },
+  { t: "Envias pelo WhatsApp", d: "Confirmas a mensagem e carregas em enviar — chega diretamente a nós." },
+  { t: "Respondemos com uma proposta", d: "Com perguntas, ideias ou uma proposta clara e sem compromisso." },
 ];
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ servico?: string }> }) {

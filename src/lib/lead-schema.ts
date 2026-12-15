@@ -12,7 +12,6 @@ export const leadSchema = z.object({
     .trim()
     .min(20, "Descreve o projeto em pelo menos 20 caracteres.")
     .max(3000, "A descrição é demasiado longa (máx. 3000 caracteres)."),
-  consent: z.literal(true, { message: "É necessário aceitar a política de privacidade." }),
 });
 
 export type LeadInput = z.infer<typeof leadSchema>;
