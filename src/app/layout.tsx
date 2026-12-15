@@ -64,11 +64,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-PT" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
-        <noscript>
-          <style>{`.preloader{display:none!important}`}</style>
-        </noscript>
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <a href="#conteudo" className="skip-link">
           Saltar para o conteúdo
         </a>

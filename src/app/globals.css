@@ -711,11 +711,14 @@ svg[data-animated] .sym-arrow:nth-child(4) {
   position: fixed;
   inset: 0;
   z-index: 300;
-  display: grid;
+  display: none;
   place-items: center;
   background: var(--bg);
   transition: clip-path 0.9s var(--ease-in-out-quart);
   clip-path: inset(0 0 0 0);
+}
+html.js .preloader {
+  display: grid;
 }
 .preloader[data-done="true"] {
   clip-path: inset(0 0 100% 0);
