@@ -65,12 +65,12 @@ export function ServicesInteractive() {
                 </h3>
                 <div id={`svc-${s.slug}`} className="acc-body" role="region" aria-label={s.title} inert={!isOpen}>
                   <div>
-                    <div className="grid gap-8 pb-10 pl-0 md:grid-cols-2 md:pl-16">
+                    <div className="grid grid-cols-1 gap-8 pb-10 pl-0 md:grid-cols-2 md:pl-16">
                       <div>
                         <p className="text-lg leading-relaxed text-[var(--color-fg-soft)]">{s.description}</p>
                         <div className="mt-6 flex flex-wrap gap-2">
                           {s.benefits.map((b) => (
-                            <span key={b} className="chip chip-accent normal-case tracking-normal">
+                            <span key={b} className="chip chip-accent whitespace-normal normal-case tracking-normal">
                               {b}
                             </span>
                           ))}

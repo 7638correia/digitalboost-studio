@@ -99,9 +99,9 @@ export function Hero() {
 
         {/* Fase A — headline */}
         <div className="hero-a pointer-events-none relative z-[1] flex h-full flex-col justify-end pb-[max(2rem,5svh)] md:justify-center md:pb-0">
-          <div className="wrap pointer-events-auto pt-[var(--header-h)]">
+          <div className="wrap pointer-events-auto bg-gradient-to-t from-[var(--bg)] from-55% to-transparent pt-24 md:bg-none md:pt-[var(--header-h)]">
             <p className="hero-fade eyebrow mb-6 md:mb-8">
-              Studio digital · Websites &amp; experiências
+              Studio digital<span className="hidden sm:inline"> · Websites &amp; experiências</span>
             </p>
             <h1 id="hero-title" className="hero-title display">
               <SplitText

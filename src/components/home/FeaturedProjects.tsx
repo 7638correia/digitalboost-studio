@@ -46,7 +46,7 @@ export function FeaturedProjects() {
         </div>
         <p className="max-w-sm text-sm text-[var(--muted)]">
           Projetos conceptuais criados pela DigitalBoost Studio para demonstrar a nossa abordagem a diferentes tipos de negócio.
-          Passa o cursor para ver cada site em movimento.
+          <span className="hidden md:inline">Passa o cursor para ver cada site em movimento.</span>
         </p>
       </div>
 

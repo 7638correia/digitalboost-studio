@@ -67,16 +67,12 @@ export default async function ProjectPage({ params }: Params) {
             {/* versão mobile */}
             <div className="mx-auto w-[min(62vw,250px)] rounded-[2rem] border border-[var(--line)] bg-[var(--surface)] p-2 shadow-2xl lg:mx-0">
               <div className="aspect-[9/18] overflow-hidden rounded-[1.6rem]">
-                <div className="h-full" style={{ containerType: "inline-size" }}>
-                  <div style={{ width: "250%", transform: "scale(0.4)", transformOrigin: "top left" }}>
-                    <MiniSite theme={{ ...t, layout: "center" }} content={p.mini} />
-                  </div>
-                </div>
+                <MiniSite theme={{ ...t, layout: "center" }} content={p.mini} />
               </div>
             </div>
           </div>
           <p className="mt-4 font-mono text-[11px] tracking-[0.12em] text-[var(--muted)] uppercase">
-            Pré-visualização desenhada em código · passa o cursor para percorrer a página
+            Pré-visualização desenhada em código<span className="hidden md:inline"> · passa o cursor para percorrer a página</span>
           </p>
         </div>
       </section>

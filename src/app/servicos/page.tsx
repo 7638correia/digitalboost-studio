@@ -45,8 +45,8 @@ export default function ServicesPage() {
         <div className="min-w-0 space-y-6 lg:col-span-9">
           {services.map((s) => (
             <article key={s.slug} id={s.slug} className="card spot scroll-mt-28 overflow-hidden" data-reveal aria-labelledby={`${s.slug}-t`}>
-              <div className="grid gap-10 p-7 md:grid-cols-12 md:p-12">
-                <div className="md:col-span-5">
+              <div className="grid grid-cols-1 gap-10 p-6 md:grid-cols-12 md:p-12">
+                <div className="min-w-0 md:col-span-5">
                   <div className="flex items-center gap-4">
                     <span className="grid h-14 w-14 place-items-center rounded-2xl border border-[var(--line)] text-[var(--accent)]">
                       <ServiceIcon name={s.icon} className="h-7 w-7" />
@@ -62,7 +62,7 @@ export default function ServicesPage() {
                     {s.forWho}
                   </p>
                 </div>
-                <div className="md:col-span-6 md:col-start-7">
+                <div className="min-w-0 md:col-span-6 md:col-start-7">
                   <p className="font-mono text-[11px] tracking-[0.14em] text-[var(--muted)] uppercase">O que inclui</p>
                   <ul className="mt-5 divide-y divide-[var(--line)] border-y border-[var(--line)]">
                     {s.includes.map((x) => (
@@ -75,7 +75,7 @@ export default function ServicesPage() {
                   <p className="mt-8 font-mono text-[11px] tracking-[0.14em] text-[var(--muted)] uppercase">Benefícios</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {s.benefits.map((b) => (
-                      <span key={b} className="chip chip-accent normal-case tracking-normal">
+                      <span key={b} className="chip chip-accent whitespace-normal normal-case tracking-normal">
                         {b}
                       </span>
                     ))}

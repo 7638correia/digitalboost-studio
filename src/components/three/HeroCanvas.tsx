@@ -170,7 +170,7 @@ function Particles({ progress, mobile, reduced }: { progress: Progress; mobile: 
   const smooth = useRef({ morph: 0, intro: 0, mx: 10, my: 10, gx: 0 });
 
   const aspect = size.width / size.height;
-  const radius = mobile ? 1.25 : 1.6;
+  const radius = mobile ? 1.05 : 1.6;
   const symbolWidth = Math.min(3.2, viewport.width * 0.6);
   const count = mobile ? 7000 : 16000;
 
@@ -230,7 +230,7 @@ function Particles({ progress, mobile, reduced }: { progress: Progress; mobile: 
     const gx = startX * (1 - Math.min(1, s.morph * 1.4));
     s.gx = gx;
     if (points.current) points.current.position.x = gx;
-    const startY = mobile ? viewport.height * 0.2 : 0;
+    const startY = mobile ? viewport.height * 0.27 : 0;
     if (points.current) points.current.position.y = startY * (1 - Math.min(1, s.morph * 1.4));
 
     // rato em coordenadas locais do objeto (plano z = 0)
